@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>일본어 학습 — 준서</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --line: #e2e0da;
+  --text: #1a1a18;
+  --muted: #888880;
+  --jp: #b5402a;
+  --jp-light: #fbe9e5;
+  --voc: #2563a8;
+  --voc-light: #e8f0fb;
+  --grm: #2a8c5a;
+  --grm-light: #e8f5ee;
+  --rd: #c4602a;
+  --rd-light: #fdf0e8;
+  --rv: #7a4fb5;
+  --rv-light: #f1eaf9;
+  --ls: #1a9b9b;
+  --ls-light: #e6f5f5;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Noto Sans KR',sans-serif; font-size:14px; min-height:100vh; }
+
+.header { background:var(--surface); border-bottom:1px solid var(--line); padding:16px 20px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:200; }
+.header-left { display:flex; align-items:center; gap:10px; }
+.back-btn { color:var(--muted); text-decoration:none; font-size:18px; }
+.logo { font-family:'DM Mono',monospace; font-size:16px; font-weight:500; }
+.logo-sub { font-size:11px; color:var(--muted); }
+.dday-chip { background:var(--jp-light); color:var(--jp); font-family:'DM Mono',monospace; font-size:12px; font-weight:500; padding:6px 12px; border-radius:20px; }
+
+.tabs { background:var(--surface); border-bottom:1px solid var(--line); display:flex; overflow-x:auto; padding:0 16px; }
+.tab { padding:12px 16px; font-size:13px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
+.tab.active { color:var(--jp); border-bottom-color:var(--jp); font-weight:500; }
+
+.main { max-width:780px; margin:0 auto; padding:20px 16px 80px; }
+.section { display:none; }
+.section.active { display:block; }
+
+.progress-card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+.progress-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.progress-stats { display:flex; gap:18px; }
+.pstat { text-align:center; }
+.pstat-val { font-family:'DM Mono',monospace; font-size:18px; font-weight:500; color:var(--jp); }
+.pstat-label { font-size:10px; color:var(--muted); }
+.progress-bar-track { height:6px; background:var(--bg); border-radius:3px; overflow:hidden; }
+.progress-bar-fill { height:100%; background:var(--jp); border-radius:3px; transition:width 0.3s; }
+
+.notice { background:var(--jp-light); border:1px solid #f0d5cc; border-radius:8px; padding:12px 14px; font-size:12px; color:#8e3120; line-height:1.7; margin-bottom:16px; }
+.notice b { color:var(--jp); }
+
+.day-block-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; margin-top:4px; }
+.day-block-header h3 { font-size:15px; font-weight:700; }
+.day-block-time { font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; }
+.day-block-note { font-size:11px; color:var(--muted); margin-left:auto; }
+
+.todo-list { display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+.todo { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px; display:flex; gap:12px; transition:all 0.15s; }
+.todo.done { background:var(--bg); opacity:0.6; }
+.todo-check { width:24px; height:24px; border-radius:50%; border:2px solid var(--line); background:none; cursor:pointer; flex-shrink:0; margin-top:1px; font-size:12px; color:var(--jp); display:flex; align-items:center; justify-content:center; }
+.todo.done .todo-check { background:var(--jp); border-color:var(--jp); color:#fff; }
+.todo-body { flex:1; }
+.todo-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+.todo-name { font-size:14px; font-weight:700; }
+.todo-name.done-text { text-decoration:line-through; color:var(--muted); }
+.todo-time { font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; }
+.todo-cat { font-size:9px; color:#fff; padding:2px 7px; border-radius:10px; font-weight:500; }
+.todo-detail { font-size:12px; color:var(--muted); margin-bottom:8px; line-height:1.5; }
+.todo-how { background:var(--bg); border-radius:6px; padding:10px 12px; font-size:12px; line-height:1.8; color:#555; margin-bottom:8px; }
+.todo-how b { color:var(--text); }
+.sub-todos { display:flex; flex-direction:column; gap:6px; }
+.sub-todo { display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; }
+.sub-check { width:16px; height:16px; border-radius:4px; border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:9px; color:var(--jp); flex-shrink:0; }
+.sub-todo.done .sub-check { background:var(--jp); border-color:var(--jp); color:#fff; }
+.sub-todo.done .sub-label { text-decoration:line-through; color:var(--muted); }
+
+.break-row { display:flex; align-items:center; gap:10px; margin:4px 0 12px; }
+.break-line { flex:1; height:1px; background:var(--line); }
+.break-label { font-size:11px; color:var(--muted); white-space:nowrap; }
+
+.daysum-bar { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin-bottom:16px; font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); }
+.daysum-bar b { color:var(--jp); }
+
+.save-btn { width:100%; padding:14px; background:var(--jp); color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:700; cursor:pointer; }
+.save-btn:active { transform:scale(0.99); }
+
+/* METHODS TAB */
+.science-box { background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--jp); border-radius:0 8px 8px 0; padding:16px 18px; margin-bottom:20px; }
+.science-box h3 { font-size:14px; margin-bottom:10px; }
+.science-box ul { padding-left:16px; }
+.science-box li { font-size:12.5px; color:#555; line-height:1.9; margin-bottom:2px; }
+.science-box li b { color:var(--jp); }
+
+.method-group { margin-bottom:24px; }
+.method-ttl { font-size:15px; font-weight:700; margin-bottom:4px; }
+.method-sub { font-size:12px; color:var(--muted); margin-bottom:12px; }
+.methods { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+.method { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px; cursor:pointer; position:relative; transition:all 0.15s; }
+.method.chosen { border-color:var(--jp); background:var(--jp-light); }
+.method-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.method-icon { font-size:18px; }
+.method-name { font-size:13px; font-weight:700; flex:1; }
+.method-tag { font-size:9px; padding:2px 6px; border-radius:8px; background:var(--bg); color:var(--muted); }
+.method-tag.best { background:var(--jp); color:#fff; }
+.method-body { font-size:12px; color:#666; line-height:1.6; margin-bottom:8px; }
+.method-step { background:rgba(255,255,255,0.6); border-radius:6px; padding:8px 10px; font-size:11px; color:#555; line-height:1.7; margin-bottom:10px; }
+.choose-btn { width:100%; padding:8px; border:1px solid var(--line); background:#fff; border-radius:6px; font-size:11px; cursor:pointer; color:var(--muted); }
+.method.chosen .choose-btn { background:var(--jp); border-color:var(--jp); color:#fff; }
+
+/* WEEK TAB */
+.week-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:24px; }
+@media(max-width:600px) { .week-grid { grid-template-columns:repeat(4,1fr); } }
+.wday { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:10px 6px; text-align:center; }
+.wday.test-day { border-color:var(--jp); background:var(--jp-light); }
+.wday.rest { background:var(--bg); }
+.wday-name { font-size:12px; font-weight:700; margin-bottom:4px; }
+.wday-hrs { font-family:'DM Mono',monospace; font-size:16px; font-weight:500; }
+.wday-lbl { font-size:10px; color:var(--muted); margin-bottom:6px; }
+.wday-bars { display:flex; flex-direction:column; gap:2px; }
+.wday-bar { height:3px; border-radius:2px; }
+
+.sec-ttl { display:flex; align-items:center; gap:10px; margin-bottom:12px; margin-top:20px; }
+.sec-ttl h2 { font-size:17px; font-weight:700; }
+.sec-badge { font-size:10px; color:#fff; padding:3px 9px; border-radius:10px; }
+
+/* MONTHLY TAB */
+.month-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-bottom:20px; }
+.month-card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; position:relative; overflow:hidden; }
+.month-card::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%; }
+.mn3::before { background:var(--voc); }
+.mn2::before { background:var(--rd); }
+.mn1::before { background:var(--ls); }
+.month-card h4 { font-size:13px; font-weight:700; margin-bottom:8px; }
+.month-card ul { padding-left:16px; }
+.month-card li { font-size:11.5px; color:#666; line-height:1.8; }
+.month-card li b { color:var(--jp); }
+
+.summary-bar { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 18px; }
+.summary-bar-title { font-size:13px; font-weight:700; color:var(--jp); margin-bottom:10px; }
+
+@media(max-width:480px) { .methods { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <a href="lifehub-home.html" class="back-btn">←</a>
+    <div>
+      <div class="logo">일본어 학습</div>
+      <div class="logo-sub">N3 완성 프로그램</div>
+    </div>
+  </div>
+  <div class="dday-chip" id="dday-chip">D-­--</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="sw('today',this)">오늘 투두</div>
+  <div class="tab" onclick="sw('methods',this)">공부 방법론</div>
+  <div class="tab" onclick="sw('week',this)">주간 플랜</div>
+  <div class="tab" onclick="sw('monthly',this)">월간 커리큘럼</div>
+</div>
+
+<div class="main">
+
+  <!-- ================ TODAY ================ -->
+  <div class="section active" id="panel-today">
+
+    <div class="progress-card">
+      <div class="progress-row">
+        <div class="progress-stats">
+          <div class="pstat"><div class="pstat-val">7h</div><div class="pstat-label">일일 학습량</div></div>
+          <div class="pstat"><div class="pstat-val">4주</div><div class="pstat-label">N3 완성 목표</div></div>
+          <div class="pstat"><div class="pstat-val" id="done-cnt">0</div><div class="pstat-label">오늘 완료</div></div>
+          <div class="pstat"><div class="pstat-val" id="done-ttl">9</div><div class="pstat-label">전체 항목</div></div>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:13px;color:var(--jp)" id="prog-pct">0%</div>
+      </div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="prog" style="width:0%"></div></div>
+    </div>
+
+    <div class="notice">
+      <b>오늘의 원칙:</b> 모든 단어·문법은 <b>말하면서 손으로 쓰기</b>. 소리 없이 눈으로만 읽는 건 금지. 체크하면 진행률 자동 업데이트.
+    </div>
+
+    <div class="day-block-header">
+      <h3>🌅 오전 블록</h3>
+      <span class="day-block-time">2h · 09:00~11:00</span>
+      <span class="day-block-note">집중력 최고 시간대 → 어휘 신규 인풋</span>
+    </div>
+
+    <div class="todo-list">
+      <div class="todo" id="t1">
+        <button class="todo-check" onclick="chk('t1')"></button>
+        <div class="todo-body">
+          <div class="todo-head">
+            <span class="todo-name">신규 어휘 20개 인풋</span>
+            <span class="todo-time">09:00~10:00 · 1h</span>
+            <span class="todo-cat" style="background:var(--voc)">어휘</span>
+          </div>
+          <div class="todo-detail">新완전마스터 N3 어휘에서 오늘 분량 20개 학습</div>
+          <div class="todo-how">
+            <b>방법 (말하면서 쓰기):</b><br>
+            1. 단어 보며 소리 내어 3번 읽기 → 뜻 확인<br>
+            2. 뜻 가리고 손으로 쓰면서 소리내기 × 3회<br>
+            3. 예문 통째로 소리 내어 쓰기 × 1회<br>
+            4. Anki에 단어 + 예문 등록
+          </div>
+          <div class="sub-todos">
+            <div class="sub-todo" id="s1a" onclick="schk('s1a')"><div class="sub-check"></div><span class="sub-label">교재 펼쳐서 오늘 20개 범위 확인</span></div>
+            <div class="sub-todo" id="s1b" onclick="schk('s1b')"><div class="sub-check"></div><span class="sub-label">소리내어 쓰기 완료</span></div>
+            <div class="sub-todo" id="s1c" onclick="schk('s1c')"><div class="sub-check"></div><span class="sub-label">Anki 20개 등록 완료</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="todo" id="t2">
+        <button class="todo-check" onclick="chk('t2')"></button>
+        <div class="todo-body">
+          <div class="todo-head">
+            <span class="todo-name">Anki 누적 복습</span>
+            <span class="todo-time">10:00~10:30 · 30m</span>
+            <span class="todo-cat" style="background:var(--voc)">어휘</span>
+          </div>
+          <div class="todo-detail">어제까지 쌓인 복습 카드 전체 처리</div>
+          <div class="todo-how">
+            <b>간격반복 원칙:</b> 카드 보자마자 모르면 즉시 Again 누르기. 알면 Good. 처음엔 Again/Good 두 가지만.<br>
+            ⚠ 복습 카드가 쌓이면 신규 중단. 복습 > 신규 항상 우선.
+          </div>
+          <div class="sub-todos">
+            <div class="sub-todo" id="s2a" onclick="schk('s2a')"><div class="sub-check"></div><span class="sub-label">Anki 앱 열어서 복습 카드 0개 만들기</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="break-row"><div class="break-line"></div><span class="break-label">☕ 10:30~10:40 · 휴식 10분</span><div class="break-line"></div></div>
+
+      <div class="todo" id="t3">
+        <button class="todo-check" onclick="chk('t3')"></button>
+        <div class="todo-body">
+          <div class="todo-head">
+            <span class="todo-name">문법 신규 5항목</span>
+            <span class="todo-time">10:40~11:30 · 50m</span>
+            <span class="todo-cat" style="background:var(--grm)">문법</span>
+          </div>
+          <div class="todo-detail">日本語の森 N3 유튜브 해당 문법 강의 → 교재 정리</div>
+          <div class="todo-how">
+            <b>방법:</b><br>
+            1. 유튜브 강의 보며 노트에 문형 쓰기 (例: 〜てもいい、〜なければならない)<br>
+            2. 각 문형 예문 소리 내어 3번 쓰기<br>
+            3. 유사문형 있으면 나란히 비교해서 차이 적기<br>
+            4. 오늘 배운 문형으로 짧은 문장 1개씩 직접 만들기
+          </div>
+          <div class="sub-todos">
+            <div class="sub-todo" id="s3a" onclick="schk('s3a')"><div class="sub-check"></div><span class="sub-label">유튜브 강의 시청 완료</span></div>
+            <div class="sub-todo" id="s3b" onclick="schk('s3b')"><div class="sub-check"></div><span class="sub-label">예문 소리내어 쓰기 완료</span></div>
+            <div class="sub-todo" id="s3c" onclick="schk('s3c')"><div class="sub-check"></div><span class="sub-label">직접 만든 문장 5개 완료</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="break-row" style="margin-bottom:24px"><div class="break-line"></div><span class="break-label">🍱 점심 + 휴식 (11:30~13:00) · 1h30m</span><div class="break-line"></div></div>
+
+    <div class="day-block-header">
+      <h3>☀️ 오후 블록</h3>
+      <span class="day-block-time">5h · 13:00~18:00</span>
+      <span class="day-block-note">심화 + 아웃풋 중심</span>
+    </div>
+
+    <div class="todo-list">
+      <div class="todo" id="t4">
+        <button class="todo-check" onclick="chk('t4')"></button>
+        <div class="todo-body">
+          <div class="todo-head">
+            <span class="todo-name">오전 어휘 복습 쓰기</span>
+            <span class="todo-time">13:00~13:30 · 30m</span>
+            <span class="todo-cat" style="background:var(--voc)">어휘</span>
+          </div>
+          <div class="todo-detail">오전에 배운 20개 — 교재 덮고 한국어→일본어 방향으로 테스트</div>
+          <div class="todo-how">
+            <b>방법:</b> 노트에 한국어 뜻만 쓰고, 일본어 단어 + 히라가나 + 예문 앞부분 소리내어 쓰기.<br>
+            틀린 것만 별표 표시 → Anki에서 Again 처리.
+          </div>
+        </div>
+      </div>
+
+      <div class="todo" id="t5">
+        <button class="todo-check" onclick="chk('t5')"></button>
+        <div class="todo-body">
+          <div class="todo-head">
+            <span class="todo-name">문법 심화 · 직접 문장 만들기</span>
+            <span class="todo-time">13:30~14:30 · 1h</span>
+            <span class="todo-cat" style="background:var(--grm)">문법</span>
+          </div>
+          <div class="todo-detail">오전 문법 5항목으로 다양한 상황의 문장 만들기 + 어제 문법 복습</div>
+          <div class="todo-how">
+            <b>아웃풋 훈련:</b><br>
+            1. 오전 문형 각각으로 상황 바꿔가며 3문장씩 직접 만들기 (= 15문장)<br>
+            2. 어제 배운 문법 5항목 백지에 소리내어 쓰기<br>
+            3. 유사문형 혼동됐던 것 비교 노트에 추가
+          </div>
+          <div class="sub-todos">
+            <div class="sub-todo" id="s5a" onclick="schk('s5a')"><div class="sub-check"></div><span class="sub-label">신규 문법 응용 문장 15개 작성</span></div>
+            <div class="sub-todo" id="s5b" onclick="schk('s5b')"><div class="sub-check"></div><span class="sub-label">어제 문법 백지 테스트 완료</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="break-row"><div class="break-line"></div><span class="break-label">☕ 14:30~14:45 · 휴식 15분</span><div class="break-line"></div></div>
+
+      <div class="todo" id="t6">
+        <button class="todo-check" onclick="chk('t6')"></button>
+        <div class="todo-body">
+          <div class="todo-head">
+            <span class="todo-name">독해 · todai japan</span>
+            <span class="todo-time">14:45~16:00 · 1h15m</span>
+            <span class="todo-cat" style="background:var(--rd)">독해</span>
+          </div>
+          <div class="todo-detail">todai japan 뉴스 2~3편 — 모르는 단어 즉시 Anki 추가</div>
+          <div class="todo-how">
+            <b>방법 (능동 독해):</b><br>
+            1. 먼저 제목만 보고 내용 예측하기 (30초)<br>
+            2. 전체 한 번 빠르게 읽기 → 모르는 단어 동그라미<br>
+            3. 동그라미 단어 뜻 확인 후 Anki 추가<br>
+            4. 핵심 문장 1~2개 소리내어 써서 노트에 정리
+          </div>
+          <div class="sub-todos">
+            <div class="sub-todo" id="s6a" onclick="schk('s6a')"><div class="sub-check"></div><span class="sub-label">뉴스 2편 이상 읽기 완료</span></div>
+            <div class="sub-todo" id="s6b" onclick="schk('s6b')"><div class="sub-check"></div><span class="sub-label">모르는 단어 Anki 추가 완료</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="todo" id="t7">
+        <button class="todo-check" onclick="chk('t7')"></button>
+        <div class="todo-body">
+          <div class="todo-head">
+            <span class="todo-name">청해 유지 · 자막 없이 청취</span>
+            <span class="todo-time">16:00~16:30 · 30m</span>
+            <span class="todo-cat" style="background:var(--ls)">청해</span>
+          </div>
+          <div class="todo-detail">이미 강점. 감 잃지 않는 수준으로만 유지.</div>
+          <div class="todo-how">
+            유튜브 일본어 vlog / 드라마 / NHK 뉴스 — 자막 없이 30분.<br>
+            들리는 단어 중 새로운 거 있으면 받아적고 Anki 추가.
+          </div>
+        </div>
+      </div>
+
+      <div class="break-row"><div class="break-line"></div><span class="break-label">☕ 16:30~16:45 · 휴식 15분</span><div class="break-line"></div></div>
+
+      <div class="todo" id="t8">
+        <button class="todo-check" onclick="chk('t8')"></button>
+        <div class="todo-body">
+          <div class="todo-head">
+            <span class="todo-name">당일 총복습 · 백지 테스트</span>
+            <span class="todo-time">16:45~17:30 · 45m</span>
+            <span class="todo-cat" style="background:var(--rv)">복습</span>
+          </div>
+          <div class="todo-detail">오늘 배운 것 전체를 교재 없이 백지에 정리</div>
+          <div class="todo-how">
+            <b>백지 테스트법 (기억 인출 훈련):</b><br>
+            1. 노트 덮고 오늘 배운 단어 20개 소리내어 쓰기<br>
+            2. 오늘 배운 문법 5항목 예문과 함께 소리내어 쓰기<br>
+            3. 틀린 것만 교재 확인 → 빨간펜으로 교정<br>
+            4. Anki에서 틀린 카드 Again 처리
+          </div>
+          <div class="sub-todos">
+            <div class="sub-todo" id="s8a" onclick="schk('s8a')"><div class="sub-check"></div><span class="sub-label">어휘 백지 테스트 완료</span></div>
+            <div class="sub-todo" id="s8b" onclick="schk('s8b')"><div class="sub-check"></div><span class="sub-label">문법 백지 테스트 완료</span></div>
+            <div class="sub-todo" id="s8c" onclick="schk('s8c')"><div class="sub-check"></div><span class="sub-label">Anki 오답 처리 완료</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="todo" id="t9">
+        <button class="todo-check" onclick="chk('t9')"></button>
+        <div class="todo-body">
+          <div class="todo-head">
+            <span class="todo-name">내일 준비 + 오늘 기록</span>
+            <span class="todo-time">17:30~18:00 · 30m</span>
+            <span class="todo-cat" style="background:var(--rv)">정리</span>
+          </div>
+          <div class="todo-detail">공부 일지 작성 + 내일 범위 확인</div>
+          <div class="todo-how">
+            <b>기록할 것:</b> ① 오늘 배운 단어 수 ② 문법 항목 ③ 어려웠던 것 1줄<br>
+            <b>내일 확인:</b> 내일 어휘 범위 교재 펼쳐서 미리 훑어보기 (프리뷰 효과 — 다음날 기억 30% 상승)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="daysum-bar">
+      <span>오전 <b>2h20m</b></span>
+      <span>오후 <b>4h40m</b></span>
+      <span>휴식 포함 <b>총 7h</b></span>
+      <span style="margin-left:auto">어휘 <b style="color:var(--voc)">20개/일</b> · 문법 <b style="color:var(--grm)">5항목/일</b></span>
+    </div>
+
+    <button class="save-btn" onclick="doSave()">💾 오늘 진행상황 저장</button>
+  </div>
+
+  <!-- ================ METHODS ================ -->
+  <div class="section" id="panel-methods">
+
+    <div class="notice">
+      <b>너한테 맞춘 이유:</b> "금방 잊어버림" → 간격반복 필수 / "말하면서 쓰기" → 출력 중심 학습 / 오후 집중형 → 인풋 오전, 아웃풋 오후 배치
+    </div>
+
+    <div class="science-box">
+      <h3>📖 이 프로그램의 과학적 근거</h3>
+      <ul>
+        <li><b>간격반복 (Spaced Repetition):</b> 에빙하우스 망각곡선 — 1일 후 67% 망각. Anki로 망각 직전에 복습하면 장기기억화.</li>
+        <li><b>인출 연습 (Retrieval Practice):</b> 단순히 보는 것보다 백지에 쓰는 것이 기억 정착률 50% 이상 높음.</li>
+        <li><b>다중감각 학습 (Multi-sensory):</b> 보기+듣기+쓰기 동시 사용 시 단일 감각 대비 기억 유지율 3배.</li>
+        <li><b>아웃풋 가설 (Output Hypothesis):</b> 인풋만으론 부족, 직접 문장 만들기가 문법 내재화에 필수.</li>
+        <li><b>프리뷰 효과:</b> 다음날 배울 내용을 전날 밤 훑어보면 학습 효율 30% 향상.</li>
+      </ul>
+    </div>
+
+    <div class="method-group">
+      <div class="method-ttl">📝 어휘 암기 — 방법 선택</div>
+      <div class="method-sub">세 가지 방법 중 하나 고르거나 조합해서 사용. 카드 클릭해서 선택.</div>
+      <div class="methods">
+        <div class="method chosen" id="m-voc1" onclick="pickMethod('voc','m-voc1')">
+          <div class="method-head"><span class="method-icon">✍️</span><span class="method-name">말하면서 쓰기</span><span class="method-tag best">추천</span></div>
+          <div class="method-body">소리 내어 읽으면서 손으로 쓰는 방식. 청각+운동감각 동시 활성화. 한자 암기에 최적.</div>
+          <div class="method-step">① 단어 소리내어 3번 읽기<br>② 뜻 가리고 소리내어 쓰기 ×3<br>③ 예문 통째 소리내어 쓰기 ×1<br>④ Anki 등록</div>
+          <button class="choose-btn">✅ 선택됨</button>
+        </div>
+        <div class="method" id="m-voc2" onclick="pickMethod('voc','m-voc2')">
+          <div class="method-head"><span class="method-icon">🃏</span><span class="method-name">Anki 순수 간격반복</span><span class="method-tag">빠른 인풋</span></div>
+          <div class="method-body">교재 없이 Anki만 사용. 하루 50~70개 빠르게 인풋. 속도 빠르지만 한자 쓰기 약해질 수 있음.</div>
+          <div class="method-step">① 미리 만들어진 JLPT N3 덱 다운로드<br>② Again/Good만 판단<br>③ 복습 카드 매일 0개 유지</div>
+          <button class="choose-btn">선택하기</button>
+        </div>
+        <div class="method" id="m-voc3" onclick="pickMethod('voc','m-voc3')">
+          <div class="method-head"><span class="method-icon">🔗</span><span class="method-name">연상 이미지법</span><span class="method-tag">장기기억</span></div>
+          <div class="method-body">단어마다 강렬한 이미지나 스토리를 연결. 초기 시간이 걸리지만 망각률 극도로 낮음.</div>
+          <div class="method-step">① 단어 발음과 비슷한 한국어 찾기<br>② 뜻과 연결되는 이미지 만들기<br>③ 그 장면을 머릿속에 그리며 쓰기</div>
+          <button class="choose-btn">선택하기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="method-group">
+      <div class="method-ttl">⚙️ 문법 — 방법 선택</div>
+      <div class="method-sub">문법은 암기가 아니라 '체화'. 어떻게 체화할지 선택.</div>
+      <div class="methods">
+        <div class="method chosen" id="m-grm1" onclick="pickMethod('grm','m-grm1')">
+          <div class="method-head"><span class="method-icon">✍️</span><span class="method-name">예문 소리내어 쓰기</span><span class="method-tag best">추천</span></div>
+          <div class="method-body">강의 듣고 예문 손으로 쓰면서 소리내기. 말하면서 쓰기 스타일과 완전히 일치.</div>
+          <div class="method-step">① 日本語の森 강의 시청<br>② 문형+예문 소리내어 쓰기 ×3<br>③ 직접 예문 만들기 (상황 바꿔서 3개)<br>④ 유사문형 비교 노트 작성</div>
+          <button class="choose-btn">✅ 선택됨</button>
+        </div>
+        <div class="method" id="m-grm2" onclick="pickMethod('grm','m-grm2')">
+          <div class="method-head"><span class="method-icon">🗣️</span><span class="method-name">섀도잉 + 쓰기 병행</span><span class="method-tag">청해 연계</span></div>
+          <div class="method-body">강의 예문을 따라 말하면서 동시에 손으로 쓰기. 청해 강점 활용 가능.</div>
+          <div class="method-step">① 강의 예문 음성 듣기<br>② 바로 따라 말하면서 손으로 쓰기<br>③ 다시 들으며 교정</div>
+          <button class="choose-btn">선택하기</button>
+        </div>
+        <div class="method" id="m-grm3" onclick="pickMethod('grm','m-grm3')">
+          <div class="method-head"><span class="method-icon">📖</span><span class="method-name">교재 정독 + 문제풀기</span><span class="method-tag">시험 대비</span></div>
+          <div class="method-body">유튜브 없이 교재만으로 문법 공부 후 바로 연습문제 풀기. N2 시험 대비 단계에 유용.</div>
+          <div class="method-step">① 교재 문법 설명 정독<br>② 연습문제 전부 풀기<br>③ 오답 빨간펜 교정 + 재암기</div>
+          <button class="choose-btn">선택하기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="method-group">
+      <div class="method-ttl">🔁 복습 · 기억 정착 — 방법 선택</div>
+      <div class="method-sub">"금방 잊어버림" 해결이 핵심. 복습 방법이 가장 중요.</div>
+      <div class="methods">
+        <div class="method chosen" id="m-rv1" onclick="pickMethod('rv','m-rv1')">
+          <div class="method-head"><span class="method-icon">📄</span><span class="method-name">백지 테스트</span><span class="method-tag best">과학적 1위</span></div>
+          <div class="method-body">교재 덮고 오늘 배운 것 전부 백지에 써내려가기. 연구상 가장 기억 정착률 높은 방법.</div>
+          <div class="method-step">① 노트 덮기<br>② 오늘 어휘 20개+문법 5항목 소리내어 쓰기<br>③ 틀린 것만 확인 후 교정<br>④ Anki Again 처리</div>
+          <button class="choose-btn">✅ 선택됨</button>
+        </div>
+        <div class="method" id="m-rv2" onclick="pickMethod('rv','m-rv2')">
+          <div class="method-head"><span class="method-icon">🗺️</span><span class="method-name">마인드맵 복습</span><span class="method-tag">시각형</span></div>
+          <div class="method-body">오늘 배운 단어·문법을 연결망으로 그리기. 시각적으로 기억하는 타입에게 유리.</div>
+          <div class="method-step">① 오늘의 주제 단어를 중심에 쓰기<br>② 관련 어휘·문법을 가지처럼 연결<br>③ 색깔 구분해서 그리기</div>
+          <button class="choose-btn">선택하기</button>
+        </div>
+        <div class="method" id="m-rv3" onclick="pickMethod('rv','m-rv3')">
+          <div class="method-head"><span class="method-icon">🎙️</span><span class="method-name">소리내어 요약 말하기</span><span class="method-tag">청해 연계</span></div>
+          <div class="method-body">오늘 배운 것을 누군가에게 가르치듯 소리내어 설명. 막히는 부분 = 모르는 부분.</div>
+          <div class="method-step">① 오늘 배운 문법을 한국어로 설명<br>② 단어를 예문에 넣어서 소리내어 말하기<br>③ 막히는 부분만 교재 확인</div>
+          <button class="choose-btn">선택하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================ WEEK ================ -->
+  <div class="section" id="panel-week">
+
+    <div class="notice">
+      <b>금요일 = 📋 주간 테스트데이</b> (신규 학습 없음, 이번주 전체 복습 + 모의) · <b>일요일 = 완전 휴식</b>
+    </div>
+
+    <div class="week-grid">
+      <div class="wday"><div class="wday-name">월</div><div class="wday-hrs">7h</div><div class="wday-lbl">정규</div><div class="wday-bars"><div class="wday-bar" style="background:var(--voc);width:100%"></div><div class="wday-bar" style="background:var(--grm);width:80%"></div><div class="wday-bar" style="background:var(--rd);width:60%"></div></div></div>
+      <div class="wday"><div class="wday-name">화</div><div class="wday-hrs">7h</div><div class="wday-lbl">정규</div><div class="wday-bars"><div class="wday-bar" style="background:var(--voc);width:100%"></div><div class="wday-bar" style="background:var(--grm);width:80%"></div><div class="wday-bar" style="background:var(--rd);width:60%"></div></div></div>
+      <div class="wday"><div class="wday-name">수</div><div class="wday-hrs">7h</div><div class="wday-lbl">정규</div><div class="wday-bars"><div class="wday-bar" style="background:var(--voc);width:100%"></div><div class="wday-bar" style="background:var(--grm);width:80%"></div><div class="wday-bar" style="background:var(--rd);width:60%"></div></div></div>
+      <div class="wday"><div class="wday-name">목</div><div class="wday-hrs">7h</div><div class="wday-lbl">정규</div><div class="wday-bars"><div class="wday-bar" style="background:var(--voc);width:100%"></div><div class="wday-bar" style="background:var(--grm);width:80%"></div><div class="wday-bar" style="background:var(--rd);width:60%"></div></div></div>
+      <div class="wday test-day"><div class="wday-name" style="color:var(--jp)">금 📋</div><div class="wday-hrs">7h</div><div class="wday-lbl" style="color:var(--jp)">테스트데이</div><div class="wday-bars"><div class="wday-bar" style="background:var(--rv);width:100%"></div></div></div>
+      <div class="wday"><div class="wday-name">토</div><div class="wday-hrs">7h</div><div class="wday-lbl">정규</div><div class="wday-bars"><div class="wday-bar" style="background:var(--voc);width:100%"></div><div class="wday-bar" style="background:var(--grm);width:80%"></div><div class="wday-bar" style="background:var(--rd);width:60%"></div></div></div>
+      <div class="wday rest"><div class="wday-name">일</div><div class="wday-hrs">🔋</div><div class="wday-lbl">완전 휴식</div></div>
+    </div>
+
+    <div class="sec-ttl"><h2>📋 금요일 테스트데이 상세</h2><span class="sec-badge" style="background:var(--jp)">주 1회 · 7h</span></div>
+    <div class="todo-list">
+      <div class="todo"><div class="todo-body"><div class="todo-head"><span class="todo-name">이번주 어휘 전체 백지 테스트</span><span class="todo-time">09:00~10:30 · 1.5h</span><span class="todo-cat" style="background:var(--voc)">어휘</span></div><div class="todo-detail">월~목 배운 단어 80개 + 토 배운 것 포함 전체. 교재 덮고 한국어→일본어 방향으로 소리내어 쓰기.</div></div></div>
+      <div class="todo"><div class="todo-body"><div class="todo-head"><span class="todo-name">이번주 문법 전체 백지 테스트</span><span class="todo-time">10:30~12:00 · 1.5h</span><span class="todo-cat" style="background:var(--grm)">문법</span></div><div class="todo-detail">이번주 배운 문법 25~30항목 전체. 예문과 함께 소리내어 쓰기. 유사문형 혼동 최종 확인.</div></div></div>
+      <div class="break-row"><div class="break-line"></div><span class="break-label">🍱 점심 12:00~13:00</span><div class="break-line"></div></div>
+      <div class="todo"><div class="todo-body"><div class="todo-head"><span class="todo-name">N3 기출 or 모의 1회분 풀기</span><span class="todo-time">13:00~15:00 · 2h</span><span class="todo-cat" style="background:var(--rv)">모의</span></div><div class="todo-detail">시간 재면서 실전처럼 풀기. 언어지식(문자·어휘·문법) + 독해 파트.</div></div></div>
+      <div class="todo"><div class="todo-body"><div class="todo-head"><span class="todo-name">오답 분석 + 다음주 약점 파악</span><span class="todo-time">15:00~17:00 · 2h</span><span class="todo-cat" style="background:var(--rv)">분석</span></div><div class="todo-detail">틀린 문제 전부 오답 노트에 정리. 왜 틀렸는지 이유 적기. 다음주 보강 리스트 작성.</div></div></div>
+      <div class="todo"><div class="todo-body"><div class="todo-head"><span class="todo-name">Anki 전체 복습 + 다음주 계획</span><span class="todo-time">17:00~18:00 · 1h</span><span class="todo-cat" style="background:var(--rv)">복습</span></div><div class="todo-detail">Anki 복습 카드 0개 만들기. 다음주 어휘·문법 범위 확인.</div></div></div>
+    </div>
+
+    <div class="summary-bar">
+      <div class="summary-bar-title">주간 누적 학습량</div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">
+        <span>신규 어휘 <b style="color:var(--voc)">100개/주</b></span>
+        <span>문법 항목 <b style="color:var(--grm)">25항목/주</b></span>
+        <span>독해 <b style="color:var(--rd)">10~15편/주</b></span>
+        <span>총 학습 <b style="color:var(--jp)">42h/주</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================ MONTHLY ================ -->
+  <div class="section" id="panel-monthly">
+
+    <div class="notice"><b>N3 완성 목표:</b> 4주 · 어휘 400개 + 문법 100항목 + 독해·청해 기초 완성</div>
+
+    <div class="sec-ttl"><h2 style="color:var(--voc)">1주차</h2><span class="sec-badge" style="background:var(--voc)">어휘 기초 + 문법 입문</span></div>
+    <div class="month-grid">
+      <div class="month-card mn3"><h4>어휘 목표</h4><ul><li>新완전마스터 N3 어휘 1~2장</li><li>신규 <b>100개</b> 인풋</li><li>Anki 덱 세팅 + 운영 시작</li><li>소리내어 쓰기 루틴 확립</li></ul></div>
+      <div class="month-card mn3"><h4>문법 목표</h4><ul><li>日本語の森 N3 1~5강</li><li>기초 문형 <b>25항목</b></li><li>て형·ます형·ない형 완전 정복</li><li>예문 소리내어 쓰기 루틴</li></ul></div>
+      <div class="month-card mn3"><h4>독해·청해</h4><ul><li>todai japan 매일 1~2편</li><li>청해 vlog 30분/일</li><li>모르는 단어 Anki 추가 습관</li></ul></div>
+      <div class="month-card mn3"><h4>금요일 테스트</h4><ul><li>1주차 어휘 100개 백지 테스트</li><li>N3 기출 어휘파트 풀어보기</li><li>약점 파악 후 2주차 보강 계획</li></ul></div>
+    </div>
+
+    <div class="sec-ttl"><h2 style="color:var(--voc)">2주차</h2><span class="sec-badge" style="background:var(--voc)">어휘 확장 + 문법 심화</span></div>
+    <div class="month-grid">
+      <div class="month-card mn3"><h4>어휘 목표</h4><ul><li>N3 어휘 3~4장</li><li>신규 <b>100개</b> + 1주차 복습</li><li>누적 200개 Anki 관리</li></ul></div>
+      <div class="month-card mn3"><h4>문법 목표</h4><ul><li>日本語の森 N3 6~10강</li><li>조건·가정 표현 집중 (〜たら、〜ば、〜と)</li><li>유사문형 비교 노트 본격 시작</li></ul></div>
+      <div class="month-card mn3"><h4>독해·청해</h4><ul><li>todai 매일 2~3편</li><li>핵심 문장 소리내어 쓰기 추가</li></ul></div>
+      <div class="month-card mn3"><h4>금요일 테스트</h4><ul><li>1~2주차 어휘 200개 테스트</li><li>N3 기출 문법파트</li><li>오답 노트 시작</li></ul></div>
+    </div>
+
+    <div class="sec-ttl"><h2 style="color:var(--rd)">3주차</h2><span class="sec-badge" style="background:var(--rd)">어휘 완성 + 독해 전략</span></div>
+    <div class="month-grid">
+      <div class="month-card mn2"><h4>어휘 목표</h4><ul><li>N3 어휘 5~6장 (마지막)</li><li>신규 <b>100개</b> + 누적 복습</li><li>어휘 전체 300개 Anki 유지</li></ul></div>
+      <div class="month-card mn2"><h4>문법 목표</h4><ul><li>日本語の森 N3 11~15강</li><li>수수·경어·복합동사 표현</li><li>문법 50항목 돌파</li></ul></div>
+      <div class="month-card mn2"><h4>독해 전략 추가</h4><ul><li>문두·문미 먼저 읽기 훈련</li><li>선택지 소거법 연습</li><li>N3 독해 기출 1지문/일</li></ul></div>
+      <div class="month-card mn2"><h4>금요일 테스트</h4><ul><li>N3 기출 전파트 1회 모의</li><li>목표: 언어지식 <b>30/60</b></li><li>3주차 약점 집중 분석</li></ul></div>
+    </div>
+
+    <div class="sec-ttl"><h2 style="color:var(--ls)">4주차</h2><span class="sec-badge" style="background:var(--ls)">마무리 + N2 준비</span></div>
+    <div class="month-grid">
+      <div class="month-card mn1"><h4>어휘 총복습</h4><ul><li>400개 전체 Anki 복습</li><li>약한 단어만 추가 쓰기</li><li>N2 어휘와 겹치는 것 미리 확인</li></ul></div>
+      <div class="month-card mn1"><h4>문법 총복습</h4><ul><li>100항목 전체 백지 테스트</li><li>유사문형 비교 노트 최종 정리</li><li>N3 기출 문법 오답 재풀이</li></ul></div>
+      <div class="month-card mn1"><h4>N3 모의 2회</h4><ul><li>월·수 N3 기출 전파트 2회</li><li>목표: 언어지식 <b>35/60+</b></li><li>4주차 금요일: 최종 판정 테스트</li></ul></div>
+      <div class="month-card mn1"><h4>N2 전환 준비</h4><ul><li>新완전마스터 N2 어휘 미리 훑기</li><li>N2와 N3 차이점 파악</li><li>5월부터 N2 교재 구매</li></ul></div>
+    </div>
+
+    <div class="summary-bar">
+      <div class="summary-bar-title">📊 4주 후 목표 수치</div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">
+        <span>어휘 <b style="color:var(--voc)">400개</b></span>
+        <span>문법 <b style="color:var(--grm)">100항목</b></span>
+        <span>N3 모의 <b style="color:var(--jp)">35/60+</b></span>
+        <span>총 학습 <b style="color:var(--jp)">168h</b></span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const RACE_DATE_JP = new Date('2027-04-01');
+function updateDday() {
+  const days = Math.ceil((RACE_DATE_JP - new Date()) / 86400000);
+  document.getElementById('dday-chip').textContent = days > 0 ? `D-${days}` : 'D-DAY';
+}
+
+function sw(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+}
+
+const TODOS = ['t1','t2','t3','t4','t5','t6','t7','t8','t9'];
+function chk(id) {
+  const el = document.getElementById(id);
+  const nm = el.querySelector('.todo-name');
+  el.classList.toggle('done');
+  if (nm) nm.classList.toggle('done-text');
+  const btn = el.querySelector('.todo-check');
+  if (btn) btn.textContent = el.classList.contains('done') ? '✓' : '';
+  updateProg();
+  saveState();
+}
+
+function schk(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('done');
+  const c = el.querySelector('.sub-check');
+  if (c) c.textContent = el.classList.contains('done') ? '✓' : '';
+  saveState();
+}
+
+function updateProg() {
+  let done = 0;
+  TODOS.forEach(id => { if (document.getElementById(id)?.classList.contains('done')) done++; });
+  const pct = Math.round(done/TODOS.length*100);
+  document.getElementById('prog').style.width = pct+'%';
+  document.getElementById('prog-pct').textContent = pct+'%';
+  document.getElementById('done-cnt').textContent = done;
+}
+
+function pickMethod(group, id) {
+  document.querySelectorAll(`#m-${group}1, #m-${group}2, #m-${group}3`).forEach(el => {
+    el.classList.remove('chosen');
+    const btn = el.querySelector('.choose-btn');
+    if (btn) btn.textContent = '선택하기';
+  });
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add('chosen');
+    const btn = el.querySelector('.choose-btn');
+    if (btn) btn.textContent = '✅ 선택됨';
+  }
+  saveState();
+}
+
+function saveState() {
+  try {
+    const state = { todos:{}, subs:{}, methods:{} };
+    TODOS.forEach(id => { const el = document.getElementById(id); if (el) state.todos[id] = el.classList.contains('done'); });
+    ['s1a','s1b','s1c','s2a','s3a','s3b','s3c','s5a','s5b','s6a','s6b','s8a','s8b','s8c'].forEach(id => {
+      const el = document.getElementById(id); if (el) state.subs[id] = el.classList.contains('done');
+    });
+    ['voc','grm','rv'].forEach(g => [1,2,3].forEach(n => {
+      const el = document.getElementById(`m-${g}${n}`); if (el) state.methods[`m-${g}${n}`] = el.classList.contains('chosen');
+    }));
+    localStorage.setItem('n3prog_lighttheme', JSON.stringify(state));
+  } catch(e) {}
+}
+
+function doSave() {
+  saveState();
+  const btn = document.querySelector('.save-btn');
+  if (btn) { btn.textContent = '✅ 저장 완료!'; setTimeout(() => btn.textContent = '💾 오늘 진행상황 저장', 2000); }
+}
+
+window.addEventListener('load', () => {
+  try {
+    const saved = localStorage.getItem('n3prog_lighttheme');
+    if (!saved) { updateProg(); return; }
+    const state = JSON.parse(saved);
+    if (state.todos) Object.keys(state.todos).forEach(id => { if (state.todos[id]) chk(id); });
+    if (state.subs) Object.keys(state.subs).forEach(id => { if (state.subs[id]) schk(id); });
+    if (state.methods) Object.keys(state.methods).forEach(id => {
+      if (state.methods[id]) {
+        const el = document.getElementById(id);
+        if (el) { el.classList.add('chosen'); const btn = el.querySelector('.choose-btn'); if (btn) btn.textContent = '✅ 선택됨'; }
+      }
+    });
+  } catch(e) {}
+  updateProg();
+});
+
+updateDday();
+</script>
+</body>
+</html>
